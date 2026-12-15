@@ -417,6 +417,18 @@ label.btn{display:inline-flex;align-items:center;justify-content:center;cursor:p
 .seg button[data-v=n][aria-pressed=true]{background:#64748b!important;color:#fff!important;box-shadow:0 6px 14px -6px rgba(100,116,139,.7)!important}
 .mstat.n{background:#64748b!important;color:#fff!important}
 .foot.bk{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+/* multi row fit */
+.mhead{align-items:flex-start}
+.mhead .lbl{flex:1;min-width:0;position:relative;padding-left:16px;padding-top:8px;line-height:1.3}
+.it.m:not(.s-p):not(.s-f):not(.s-n) .mhead .lbl{padding-left:0}
+.mhead .lbl::before{position:absolute;left:0;top:13px;margin:0!important}
+.mstat{flex-shrink:0}
+.mc{min-width:0}
+.mc span{min-width:0}
+.mrow{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important}
+.mc .seg{flex-shrink:0}
+@media(max-width:380px){.mc .seg button{min-width:38px;padding:0 6px}.mc{padding-left:10px!important}}
+section.sec li.it.r.wsel.wsel.wsel.wsel:not(#x):not(#y){grid-template-columns:auto minmax(0,1fr)!important}section.sec li.it.r.wsel .rd{justify-self:end;width:100%;max-width:230px}section.sec li.it.r.wsel select{padding-left:10px;padding-right:26px;font-size:15px}
 </style>
 </head>
 <body>
@@ -506,7 +518,7 @@ Limit ramp set = Top [mm] | Bottom [mm]
 Any accessible ledges >150mm
 Do not lean sign
 Safety space sign
-Car roof posture = {Crouching, Upright}
+Car sign type = {Laying, Crouching, Standing}
 Jacking bolts set 14mm
 DT-6 reading
 
@@ -609,6 +621,9 @@ ETS up
 NTS
 Final limit
 Speed = Up [m/s] | Down [m/s]
+
+## 50%
+Gravity check :: -10% | +10%
 
 ## 100%
 UCM
@@ -715,7 +730,7 @@ Limit ramp set = Top [mm] | Bottom [mm]
 Any accessible ledges >150mm
 Do not lean sign
 Safety space sign
-Car roof posture = {Crouching, Upright}
+Car sign type = {Laying, Crouching, Standing}
 Jacking bolts set 14mm
 DT-6 reading
 
@@ -836,6 +851,9 @@ Slowdown monitoring effective
 Inspection speed (max 0.63 m/s) = [m/s] max 0.63
 Emergency operation speed (max 0.3 m/s) = [m/s] max 0.3
 Speed = Up [m/s] | Down [m/s]
+
+## 50%
+Gravity check :: -10% | +10%
 
 ## 100%
 UCM
@@ -1107,7 +1125,7 @@ function itemHTML(it,r,kid){
   if(it.kids.length)return `<li class="it grp"><div class="lbl">${esc(tc(it.label))}</div></li>`+it.kids.map(k=>itemHTML(k,S.cur.res?.[k.id],true)).join('');
   const cls=`it ${it.kind} ${kid?'kid':''} ${done?'isdone':''} ${it.kind==='c'&&r.s?'s-'+r.s:''}`;
   if(it.kind==='m'){const m=r.m||[],sv=mst(it,r);return `<li class="it m ${kid?'kid':''} ${done?'isdone':''} ${sv?'s-'+sv:''}" data-i="${it.id}"><div class="mhead"><div class="lbl">${esc(tc(it.label))}</div>${it.main?`<span class="mstat ${sv||''}">${sv==='p'?'Yes':sv==='f'?'No':sv==='n'?'N/A':''}</span>`:''}</div><div class="mrow">${it.fields.map((f,k)=>`<div class="mc"><span>${esc(tc(f))}</span><div class="seg">${[['p','Yes'],['f','No'],['n','N/A']].map(([v,t])=>`<button data-act="mm" data-k="${k}" data-v="${v}" aria-pressed="${m[k]===v}" aria-label="${esc(f)} ${t}">${t}</button>`).join('')}</div></div>`).join('')}</div>${r.n||sv==='f'?`<input class="note" data-inote value="${esc(r.n||'')}" placeholder="Comments">`:''}</li>`}
-  if(it.kind==='r')return `<li class="${cls}${it.fields.length===1&&(it.units[0]==='lux'||(it.units[0]==='mm'&&it.label!=='Travel distance'))?' short':it.fields.length===2&&(it.units.every(u=>u==='mm')||it.units.every(u=>u==='m/s'))&&!/safety/i.test(it.fields.join())?' short2':/^(Pit sign type|Car roof posture)$/.test(it.label)?' short3':''}" data-i="${it.id}"${it.min?` data-min="${esc(it.min)}"`:''}${it.max?` data-max="${esc(it.max)}"`:''}><div class="lbl">${esc(tc(it.label))}</div><div class="rd" style="grid-template-columns:repeat(${it.fields.length},minmax(0,1fr))">${it.fields.map((f,k)=>it.opts[k]?selHTML(it,k,r):`<label>${esc(tc(f))}<span class="uw"><input data-rv="${k}" value="${esc(fv(it,r,k))}" placeholder=" " aria-label="${esc(it.label+' '+f)}"${it.fmax?.[k]?` data-max="${esc(it.fmax[k])}"`:''}${it.units[k]?(/^safety$/i.test(f)?'':' inputmode="decimal"')+' class="hasu"':''}>${it.units[k]?`<i>${esc(it.units[k])}</i>`:''}</span></label>`).join('')}</div>${it.comm?`<input class="note" data-inote value="${esc(r.n||'')}" placeholder="Comments" aria-label="${esc(tc(it.label))} comments">`:''}</li>`;
+  if(it.kind==='r')return `<li class="${cls}${it.fields.length===1&&(it.units[0]==='lux'||(it.units[0]==='mm'&&it.label!=='Travel distance'))?' short':it.fields.length===2&&(it.units.every(u=>u==='mm')||it.units.every(u=>u==='m/s'))&&!/safety/i.test(it.fields.join())?' short2':/^(Pit sign type|Car sign type)$/.test(it.label)?' short3':''}${/^Jump$/i.test(it.label)?' wsel':''}" data-i="${it.id}"${it.min?` data-min="${esc(it.min)}"`:''}${it.max?` data-max="${esc(it.max)}"`:''}><div class="lbl">${esc(tc(it.label))}</div><div class="rd" style="grid-template-columns:repeat(${it.fields.length},minmax(0,1fr))">${it.fields.map((f,k)=>it.opts[k]?selHTML(it,k,r):`<label>${esc(tc(f))}<span class="uw"><input data-rv="${k}" value="${esc(fv(it,r,k))}" placeholder=" " aria-label="${esc(it.label+' '+f)}"${it.fmax?.[k]?` data-max="${esc(it.fmax[k])}"`:''}${it.units[k]?(/^safety$/i.test(f)?'':' inputmode="decimal"')+' class="hasu"':''}>${it.units[k]?`<i>${esc(it.units[k])}</i>`:''}</span></label>`).join('')}</div>${it.comm?`<input class="note" data-inote value="${esc(r.n||'')}" placeholder="Comments" aria-label="${esc(tc(it.label))} comments">`:''}</li>`;
   return `<li class="${cls}" data-i="${it.id}"><div class="lbl">${esc(tc(it.label))}</div><div class="seg">${[['p','Yes'],['f','No'],['n','N/A']].map(([v,t])=>`<button data-act="mark" data-v="${v}" aria-pressed="${r.s===v}">${t}</button>`).join('')}</div>${r.n||r.s==='f'?`<input class="note" data-inote value="${esc(r.n||'')}" placeholder="Comments">`:''}</li>`;
 }
 function isGrid(x){const it=x.items;if(!it.length||it.some(i=>i.kind!=='r'||i.kids.length||i.opts.some(Boolean)))return false;const h=it.reduce((m,i)=>i.fields.length>m.fields.length?i:m,it[0]);return h.fields.length>1&&it.every(i=>i.fields.every((f,k)=>f===h.fields[k]&&(i.units[k]||'')===(h.units[k]||'')))}
@@ -1444,7 +1462,7 @@ document.addEventListener('click',e=>{
     const li=b.closest('[data-i]');const iid=li.dataset.i;const it=findItem(j,iid);const k=b.dataset.k;
     j.res={...(j.res||{})};const r={...(j.res[iid]||{})};r.m=[...(r.m||[])];let nv;if(k==='main'){nv=r.s=r.s===b.dataset.v?null:b.dataset.v}else{nv=r.m[+k]=r.m[+k]===b.dataset.v?null:b.dataset.v}j.res[iid]=r;
     li.querySelectorAll(`[data-act=mm][data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===nv));
-    const sv=mst(it,r);li.classList.remove('s-p','s-f');if(sv)li.classList.add('s-'+sv);const ms=li.querySelector('.mstat');if(ms){ms.className='mstat '+(sv||'');ms.textContent=sv==='p'?'Yes':sv==='f'?'No':''}
+    const sv=mst(it,r);li.classList.remove('s-p','s-f','s-n');if(sv)li.classList.add('s-'+sv);const ms=li.querySelector('.mstat');if(ms){ms.className='mstat '+(sv||'');ms.textContent=sv==='p'?'Yes':sv==='f'?'No':sv==='n'?'N/A':''}
     const nt=li.querySelector('.note');if(sv==='f'){if(!nt)li.insertAdjacentHTML('beforeend','<input class="note" data-inote placeholder="Comments">');if(b.dataset.v==='f')li.querySelector('.note').focus()}else if(nt&&!nt.value)nt.remove();
     refreshJob(j,li,it);saveJob(j);
   }
