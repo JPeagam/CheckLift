@@ -1096,7 +1096,7 @@ function vCompleted(){
     ...S.past.map(x=>({pid:x.id,ken:x.ken,sub:[x.name,x.site].filter(Boolean).join(' · ')||'Added manually',kind:x.kind,fl:x.floors,sp:x.speed,at:Date.parse(x.date)||0}))].sort((a,b)=>b.at-a.at);
   const d=at=>at?new Date(at).toLocaleDateString(undefined,{day:'2-digit',month:'2-digit',year:'2-digit'}):'—';
   const e=S.pastEdit&&S.past.find(x=>x.id===S.pastEdit);const f=e||{};
-  const form=S.addPast||e?`<form class="form" id="pf"><h2 style="margin-bottom:10px">${e?'Edit old test':'Add old test'}</h2><div class="grid">
+  const form=S.addPast||e?`<form class="form" id="pf"><h2 style="margin-bottom:10px">${e?'Edit test':'Add test'}</h2><div class="grid">
    <label class="fld">KEN<input name="ken" value="${esc(f.ken||'')}" inputmode="numeric" autocomplete="off" required></label>
    <label class="fld">Lift type<select name="kind">${kindOpts(f.kind||KINDS[0])}</select></label>
    <label class="fld">Floors<input name="floors" value="${esc(f.floors||'')}" inputmode="numeric" autocomplete="off"></label>
@@ -1105,9 +1105,9 @@ function vCompleted(){
    <label class="fld">Lift name (optional)<input name="name" value="${esc(f.name||'')}" autocapitalize="characters" style="text-transform:uppercase" autocomplete="off"></label>
    <label class="fld" style="grid-column:1/-1">Site (optional)<input name="site" value="${esc(f.site||'')}" list="pastsites" autocomplete="off"><datalist id="pastsites">${S.sites.map(s=>`<option value="${esc(s.name||'')}">`).join('')}</datalist></label>
   </div><div class="row"><button class="btn pri">${e?'Save':'Add to table'}</button><button class="btn" type="button" data-act="pastcancel">Cancel</button>${e?'<button class="btn danger" type="button" data-act="pastdel">Delete</button>':''}</div></form>`:'';
-  return `<div class="bar"><div><h1>Completed Tests</h1><p class="sub">Every completed test, newest first. Tap a row to open or edit it.</p></div>${S.addPast||e?'':'<button class="btn pri" data-act="pastadd">Add old test</button>'}</div>
+  return `<div class="bar"><div><h1>Completed Tests</h1><p class="sub">Every completed test, newest first. Tap a row to open or edit it.</p></div>${S.addPast||e?'':'<button class="btn pri" data-act="pastadd">Add test</button>'}</div>
   ${form}
-  ${rows.length?`<div class="ctwrap"><table class="ct"><thead><tr><th>KEN</th><th>Lift<br>type</th><th>Floors</th><th>Speed<br>m/s</th><th>Date</th></tr></thead><tbody>${rows.map(r=>`<tr ${r.pid?`data-pid="${esc(r.pid)}"`:`data-href="${esc(r.href)}"`}><td><b>${esc(r.ken||'—')}</b><small>${esc(r.sub)}</small></td><td>${esc(r.kind||'—')}</td><td>${esc(r.fl||'—')}</td><td>${r.sp?esc(r.sp):'—'}</td><td>${d(r.at)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">No completed tests yet. Tap <b>Add old test</b>, or open a lift test and tap <b>Test Completed</b>.</div>`}`;
+  ${rows.length?`<div class="ctwrap"><table class="ct"><thead><tr><th>KEN</th><th>Lift<br>type</th><th>Floors</th><th>Speed<br>m/s</th><th>Date</th></tr></thead><tbody>${rows.map(r=>`<tr ${r.pid?`data-pid="${esc(r.pid)}"`:`data-href="${esc(r.href)}"`}><td><b>${esc(r.ken||'—')}</b><small>${esc(r.sub)}</small></td><td>${esc(r.kind||'—')}</td><td>${esc(r.fl||'—')}</td><td>${r.sp?esc(r.sp):'—'}</td><td>${d(r.at)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">No completed tests yet. Tap <b>Add test</b>, or open a lift test and tap <b>Test Completed</b>.</div>`}`;
 }
 function vLifts(){
   return `<div class="bar"><div><h1>Lifts</h1><p class="sub">Every lift test across all sites, newest first.</p></div></div>
