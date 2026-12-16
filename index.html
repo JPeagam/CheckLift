@@ -1134,7 +1134,7 @@ async function flush(path){
   e.busy=false;if(e.again){e.again=false;flush(path)}
 }
 const clean=o=>{const c={...o};delete c.id;return c};
-const saveJob=(j,d)=>{j.updated=Date.now();save('jobs/'+j.id,clean(j),d)};
+const saveJob=(j,d)=>{j.updated=Date.now();try{const s=stats(j);j.sum={d:s.d,n:s.n,f:s.f,open:openSnags(j)}}catch(_){}save('jobs/'+j.id,clean(j),d)};
 const saveSite=(x,d)=>{x.updated=Date.now();save('sites/'+x.id,clean(x),d)};
 const savePast=(x,d)=>{x.updated=Date.now();save('past/'+x.id,clean(x),d)};
 const saveRef=(n,d)=>{n.updated=Date.now();save('refs/'+n.id,clean(n),d)};
@@ -1470,6 +1470,7 @@ function tplInfo(){const el=$('#tplinfo');if(!el)return;const s=parseTpl($('#tpl
 
 function lockJob(){document.getElementById('app').classList.add('locked');document.querySelectorAll('#app input,#app select,#app textarea,#app [data-act="mark"],#app [data-act="mm"],#app [data-act="deljob"]').forEach(el=>{if(!el.closest('#snags'))el.disabled=true})}
 function render(){document.getElementById('app').classList.remove('locked');
+  if(location.hash.startsWith('#add-')){S.addJump=location.hash.slice(5);history.replaceState(null,'','#job-'+S.addJump)}
   const [v,id]=route();
   document.querySelectorAll('.tb a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===(v==='sheet'?'sheets':v==='job'||v==='site'||v==='nos'?'sites':v==='note'?'notes':v)?'page':'false'));
   document.body.dataset.v=v;
@@ -1480,6 +1481,7 @@ function render(){document.getElementById('app').classList.remove('locked');
   if(v==='sheet'||(v==='standard'&&S.std?.type==='pdf'))showSheetPdf();
   if((v==='sheet'||v==='sheets'||(v==='standard'&&S.std))&&S.pq)pdfSearch();
   if(v==='job'&&S.cur&&S.cur.id===id){syncWeights(S.cur);document.querySelectorAll('.grow.bal').forEach(balCheck);minCheck(S.cur);if(S.cur.done)lockJob()}
+  if(v==='job'&&S.addJump===id&&S.cur&&S.cur.id===id){S.addJump=null;const j=S.cur;fold(j,'snags',true);setTimeout(()=>{document.getElementById('snags')?.scrollIntoView({block:'start'});$('#snagnew')?.focus({preventScroll:true})},300)}
   syncMic();
 }
 const editing=()=>{const a=document.activeElement;return a&&$('#app').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
@@ -1819,6 +1821,7 @@ function merge(k,snap){
   const next=snap.docs.map(d=>busy(k+'/'+d.id)&&local[d.id]?local[d.id]:{...d.data(),id:d.id});
   for(const x of Object.values(local))if(busy(k+'/'+x.id)&&!next.some(y=>y.id===x.id))next.push(x);
   S[k]=next;S.ok[k]=true;if(S.ok.jobs&&S.ok.sites)clearTimeout(lost);refresh();autoSnap();
+  if(k==='jobs')for(const j of next)if(!j.sum&&!S.sumDone?.[j.id]){S.sumDone={...(S.sumDone||{}),[j.id]:1};try{const s=stats(j);j.sum={d:s.d,n:s.n,f:s.f,open:openSnags(j)};save('jobs/'+j.id,clean(j),3000)}catch(_){}}
 }
 use('db').then(db=>{
   if(!db){S.err='Saving is not available here. Close and reopen the app.';clearTimeout(lost);render();return}
