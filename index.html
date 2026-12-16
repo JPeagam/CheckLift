@@ -430,6 +430,7 @@ label.btn{display:inline-flex;align-items:center;justify-content:center;cursor:p
 @media(max-width:380px){.mc .seg button{min-width:38px;padding:0 6px}.mc{padding-left:10px!important}}
 section.sec li.it.r.wsel.wsel.wsel.wsel:not(#x):not(#y){grid-template-columns:auto minmax(0,1fr)!important}section.sec li.it.r.wsel .rd{justify-self:end;width:100%;max-width:230px}section.sec li.it.r.wsel select{padding-left:10px;padding-right:26px;font-size:15px}
 .brand{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:14px;margin:2px 0 20px;box-shadow:0 10px 24px -18px rgba(15,36,56,.4)}.brand .lclogo{width:44px;height:44px;border-radius:11px;flex-shrink:0;box-shadow:0 4px 12px -6px rgba(15,36,56,.35),0 0 0 1px rgba(15,36,56,.08)}.brand b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em;color:#0f2438;line-height:1.1}.brand span{display:block;font-size:12.5px;color:#64748b;margin-top:2px}.brand .st{display:flex;width:100%;padding:8px 0;border-top:1px solid #eef2f8;border-bottom:1px solid #eef2f8}.brand .st div{flex:1;text-align:center}.brand .st em{display:block;font-style:normal;font-size:18px;font-weight:800;color:#0f2438;line-height:1.2}.brand .st i{font-style:normal;font-size:11px;color:#64748b}.brand .qa{display:flex;gap:6px;width:100%}.brand .qa>*{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:#eef2f8;border:0;border-radius:12px;padding:9px 2px;font-family:inherit;font-weight:600;font-size:11.5px;line-height:1.1;color:#0f2438;text-decoration:none;cursor:pointer;min-height:0}.brand .qa i{display:grid}.brand .qa svg{width:18px;height:18px}.brand .qa>*:active{background:#dde4ee}.qpick{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:12px;margin:-8px 0 18px;display:flex;flex-direction:column;gap:6px}.qpick b{font-size:13px;color:#64748b;font-weight:600;padding:0 4px 2px}.qpick button{text-align:left;background:#f4f6fa;border:0;border-radius:12px;padding:12px;font-family:inherit;font-weight:600;font-size:15px;color:#0f2438;cursor:pointer}header{background:rgba(244,246,250,.82)!important;box-shadow:none!important;border-bottom:0!important}nav{width:auto!important;grid-auto-columns:auto!important;background:#0f2438!important;border:0!important}nav a{padding:0 13px!important;font-size:13px!important;min-height:30px!important}header .in{padding:7px 16px!important}
+.lockbar{display:flex;flex-direction:column;gap:2px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:16px;padding:12px 14px;margin:12px 0}.lockbar b{font-size:15px}.lockbar span{font-size:13px;color:#047857}.complete{margin:22px 0 8px}.complete .btn{width:100%;justify-content:center}.complete .btn.big{min-height:54px;font-size:17px;background:linear-gradient(135deg,#059669,#047857)!important;border-color:transparent!important;color:#fff!important}#app.locked #secs input:disabled,#app.locked #secs select:disabled,#app.locked .efacts :disabled,#app.locked #jt:disabled{opacity:.75;-webkit-text-fill-color:currentColor}#app.locked #secs .seg button:disabled{cursor:default}#app.locked #secs .seg button:disabled:not([aria-pressed=true]){opacity:.45}
 </style>
 </head>
 <body>
@@ -1209,12 +1210,14 @@ function vJob(id){
   <dl class="facts efacts"><div><dt>KEN</dt><dd><input data-jf="ken" value="${esc(j.ken||'')}" placeholder="—" size="${Math.max(4,(j.ken||'').length+1)}" inputmode="numeric" autocomplete="off" aria-label="KEN"></dd></div><div><dt>Site</dt><dd><select data-jf="siteId" aria-label="Site"><option value="" ${j.siteId?'':'selected'}>Unfiled</option>${S.sites.map(x=>`<option value="${esc(x.id)}" ${x.id===j.siteId?'selected':''}>${esc(x.name||'Untitled site')}</option>`).join('')}</select></dd></div><div><dt>Test type</dt><dd><select data-jf="kind" aria-label="Test type">${kindOpts(j.kind)}</select></dd></div><div><dt>Date</dt><dd><input type="date" data-jf="date" value="${esc(j.date||'')}" aria-label="Date"></dd></div></dl>
 
 
+  ${j.done?`<div class="lockbar"><b>Test completed${j.doneAt?' on '+esc(new Date(j.doneAt).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})):''}</b><span>Locked. You can still add and update items.</span></div>`:''}
   <div class="sum" id="sum">${sumHTML(s,j)}</div>
 
 
   <div class="secnav" id="secnav">${navHTML(s,j)}</div>
   <div id="secs">${s.secs.map(x=>`<section class="sec ${isOpen(j,x.id)?'':'shut'}${x.name==='Details'?' sdet':''}" id="${x.id}"><button class="sech" data-act="fold" data-v="${x.id}" aria-expanded="${isOpen(j,x.id)}"><h2>${esc(tc(x.name))}</h2><span id="c-${x.id}">${x.d} of ${x.n}</span></button><ul class="items">${/^weights$/i.test(x.name)&&x.items.some(i=>i.label==='100%')?weightsHTML(j,x):isGrid(x)?gridHTML(j,x):x.items.map(it=>itemHTML(it,(j.res||{})[it.id])).join('')}</ul></section>`).join('')}</div>
   ${snagsHTML(j)}
+  <div class="complete">${j.done?'<button class="btn" data-act="reopen">Reopen test</button>':'<button class="btn pri big" data-act="complete">Test Completed</button>'}</div>
   <div class="foot"><div class="row" style="margin:0"><button class="btn pri" data-act="pdf">Export PDF</button><button class="btn" data-act="pdfitems">Export Items List</button></div><button class="btn danger" data-act="deljob">Delete</button></div>
   <div id="copyout"></div>`;
 }
@@ -1252,14 +1255,15 @@ function vTemplate(){
 }
 function tplInfo(){const el=$('#tplinfo');if(!el)return;const s=parseTpl($('#tpl').value);el.textContent=`${s.length} sections, ${s.reduce((a,x)=>a+leaves(x).length,0)} items.`}
 
-function render(){
+function lockJob(){document.getElementById('app').classList.add('locked');document.querySelectorAll('#app input,#app select,#app textarea,#app [data-act="mark"],#app [data-act="mm"],#app [data-act="deljob"]').forEach(el=>{if(!el.closest('#snags'))el.disabled=true})}
+function render(){document.getElementById('app').classList.remove('locked');
   const [v,id]=route();
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===(v==='sheet'?'sheets':v==='job'||v==='site'||v==='nos'?'sites':v==='note'?'notes':v)?'page':'false'));
   $('#app').innerHTML=v==='standard'?vStandard():v==='sheets'?vSheets():v==='sheet'?vSheet(id):v==='nos'?vNos(id):v==='job'?vJob(id):v==='note'?vNote(id):v==='notes'?vNotes():v==='lifts'?vLifts():v==='template'?vTemplate():v==='site'?vSite(id):vSites();
   if(v==='template')tplInfo();
   if(v==='sheet'||(v==='standard'&&S.std?.type==='pdf'))showSheetPdf();
   if((v==='sheet'||v==='sheets'||(v==='standard'&&S.std))&&S.pq)pdfSearch();
-  if(v==='job'&&S.cur&&S.cur.id===id){syncWeights(S.cur);document.querySelectorAll('.grow.bal').forEach(balCheck);minCheck(S.cur)}
+  if(v==='job'&&S.cur&&S.cur.id===id){syncWeights(S.cur);document.querySelectorAll('.grow.bal').forEach(balCheck);minCheck(S.cur);if(S.cur.done)lockJob()}
   syncMic();
 }
 const editing=()=>{const a=document.activeElement;return a&&$('#app').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
@@ -1466,6 +1470,9 @@ document.addEventListener('click',e=>{
   }
   else if(a==='cancel'){S.adding=false;render()}
   else if(a==='filter'){S.filter=b.dataset.v;render()}
+  else if(j&&j.done&&['mm','mark','retpl','deljob','done'].includes(a)){status('Test completed. Reopen it to make changes',1)}
+  else if(a==='complete'&&j){j.done=true;j.doneAt=Date.now();saveJob(j,0);render();scrollTo(0,0);status('Test completed and locked')}
+  else if(a==='reopen'&&j){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to reopen';setTimeout(()=>{b.textContent='Reopen test';delete b.dataset.arm},4000);return}j.done=false;delete j.doneAt;saveJob(j,0);render();status('Test reopened')}
   else if(a==='mm'&&j){
     const li=b.closest('[data-i]');const iid=li.dataset.i;const it=findItem(j,iid);const k=b.dataset.k;
     j.res={...(j.res||{})};const r={...(j.res[iid]||{})};r.m=[...(r.m||[])];let nv;if(k==='main'){nv=r.s=r.s===b.dataset.v?null:b.dataset.v}else{nv=r.m[+k]=r.m[+k]===b.dataset.v?null:b.dataset.v}j.res[iid]=r;
@@ -1510,7 +1517,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.f){S[t.dataset.f]=t.value;$('#list').innerHTML=listFor(v,id);return}
   if(t.dataset.sf&&v==='site'){const x=S.sites.find(y=>y.id===id);if(x){x[t.dataset.sf]=t.value;saveSite(x,700)}return}
   if(t.id==='tpl'){tplInfo();return}
-  if(v==='job'){const j=S.jobs.find(x=>x.id===id);if(!j)return;
+  if(v==='job'){const j=S.jobs.find(x=>x.id===id);if(!j)return;if(j.done&&t.dataset.snag==null&&!t.closest('#snags'))return;
     if(t.dataset.snag!=null){const sid=t.closest('[data-sid]').dataset.sid;j.items=(j.items||[]).map(x=>x.id===sid?{...x,t:t.value}:x);saveJob(j,600);return}
     if(t.dataset.jf){j[t.dataset.jf]=t.dataset.jf==='name'?t.value.toUpperCase():t.value;saveJob(j,t.tagName==='SELECT'?0:600);if(t.dataset.jf==='siteId')render();return}
     const li=t.closest('[data-i]');if(!li)return;const iid=li.dataset.i;
