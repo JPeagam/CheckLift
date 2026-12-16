@@ -579,6 +579,13 @@ section.sec:not(.shut) .items{padding-bottom:12px!important}
 .hero .efacts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .hero .efacts dd{color:#fff!important;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero .efacts input[type=date]{font-size:14.5px!important}.hero .efacts input::-webkit-calendar-picker-indicator{display:none}
+.hero input,.hero select,.hero .titlein,.hero .efacts input,.hero .efacts select,.hero input:disabled,.hero select:disabled{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+.hero .addrin{-webkit-text-fill-color:rgba(255,255,255,.7)!important}
+.hero input[type=date]::-webkit-datetime-edit,.hero input[type=date]::-webkit-datetime-edit-fields-wrapper,.hero input[type=date]::-webkit-datetime-edit-text,.hero input[type=date]::-webkit-datetime-edit-month-field,.hero input[type=date]::-webkit-datetime-edit-day-field,.hero input[type=date]::-webkit-datetime-edit-year-field,.hero input[type=date]::-webkit-date-and-time-value{color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:left}
+.hero .efacts input::placeholder,.hero .titlein::placeholder{-webkit-text-fill-color:rgba(255,255,255,.45)!important}
+.hero .efacts dd,.hero .efacts input,.hero .efacts select{font:600 15.5px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif!important;letter-spacing:-.01em!important}
+#app .hero .efacts dd>input,#app .hero .efacts dd>select{font-weight:600!important;font-size:15.5px!important;height:22px!important;min-height:22px!important;line-height:22px!important;padding:0!important;margin:0!important;display:block}
+#app .hero .efacts dd{min-height:22px;line-height:22px}
 /* tab bar: the only glass */
 .tb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:min(calc(100% - 24px),500px);height:64px;border-radius:32px;display:flex;padding:4px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:0 12px 32px -8px rgba(15,36,56,.25),inset 0 0 0 .5px rgba(255,255,255,.85),0 0 0 .5px rgba(15,36,56,.08);z-index:20}
 .tb a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;font-size:10.5px;font-weight:600;color:#475467;text-decoration:none;letter-spacing:0;transition:background .2s,color .2s}
