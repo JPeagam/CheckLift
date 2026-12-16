@@ -10,11 +10,12 @@
   const snapDoc=p=>({exists:cache.has(p),id:p.split('/').pop(),data:()=>clone(cache.get(p))});
   const fire=path=>{for(const s of subs.slice()){if(s.doc?s.p===path:path.startsWith(s.p+'/')&&path.split('/').length===s.p.split('/').length+1)setTimeout(()=>s.cb(s.doc?snapDoc(s.p):snapCol(s.p)),0)}};
   const sub=(p,doc,cb)=>{const s={p,doc,cb};subs.push(s);load().then(()=>cb(doc?snapDoc(p):snapCol(p)));return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}};
+  const hooks=[];
   const db={
     collection:p=>({onSnapshot:(cb,err)=>sub(p,false,cb)}),
     doc:p=>({onSnapshot:(cb,err)=>sub(p,true,cb),
-      set:async o=>{await load();const v=clone(o);cache.set(p,v);await tx(ST,'readwrite',s=>s.put(v,p));fire(p)},
-      delete:async()=>{await load();cache.delete(p);await tx(ST,'readwrite',s=>s.delete(p));fire(p)}})
+      set:async o=>{await load();const v=clone(o);cache.set(p,v);await tx(ST,'readwrite',s=>s.put(v,p));fire(p);for(const h of hooks)h(p,false)},
+      delete:async()=>{await load();cache.delete(p);await tx(ST,'readwrite',s=>s.delete(p));fire(p);for(const h of hooks)h(p,true)}})
   };
   const downloads={save:async({filename,data})=>{
     const blob=data instanceof Blob?data:new Blob([data]);
@@ -23,7 +24,7 @@
     const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
   window.claude={use:n=>Promise.resolve(n==='db'?db:n==='downloads'?downloads:null)};
   /* local files (test sheet PDFs) */
-  window.__offline={putFile:(path,file)=>file.arrayBuffer().then(b=>tx(FS,'readwrite',s=>s.put(b,path)))};
+  window.__offline={_db:{cache,tx,fire,load,ST,clone,hooks},putFile:(path,file)=>file.arrayBuffer().then(b=>tx(FS,'readwrite',s=>s.put(b,path)))};
   const of=window.fetch.bind(window);
   window.fetch=async(u,o)=>{const s=String(u);if(/^sheets\//.test(s)){const b=await tx(FS,'readonly',st=>st.get(s));if(b)return new Response(b,{headers:{'Content-Type':'application/pdf'}});return new Response('',{status:404})}return of(u,o)};
   if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

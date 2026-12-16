@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f2438"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LiftCheck"><link rel="apple-touch-icon" href="icon-180.png"><script src="shim.js"></script>
+<head><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f2438"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LiftCheck"><link rel="apple-touch-icon" href="icon-180.png"><script src="shim.js"></script><script src="sync-config.js"></script><script src="sync.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LiftCheck</title>
@@ -586,6 +586,13 @@ section.sec:not(.shut) .items{padding-bottom:12px!important}
 .hero .efacts dd,.hero .efacts input,.hero .efacts select{font:600 15.5px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif!important;letter-spacing:-.01em!important}
 #app .hero .efacts dd>input,#app .hero .efacts dd>select{font-weight:600!important;font-size:15.5px!important;height:22px!important;min-height:22px!important;line-height:22px!important;padding:0!important;margin:0!important;display:block}
 #app .hero .efacts dd{min-height:22px;line-height:22px}
+.syncbox{display:block;margin:18px 0 0;background:var(--card5);border-radius:20px;box-shadow:var(--csh5);padding:0 14px}
+.syncbox summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:54px;font-weight:600;font-size:16px;cursor:pointer}
+.syncbox summary::-webkit-details-marker{display:none}
+.syncbox summary em{margin-left:auto;font-style:normal;font-weight:500;font-size:14px;color:var(--mute5)}
+.syncbox[open]{padding-bottom:14px}.syncbox .fld{display:block;margin:0 0 10px}.syncbox .row{display:flex;gap:8px}
+.sydot{width:10px;height:10px;border-radius:50%;background:#c2c8d2;flex:none}.sydot.ok{background:var(--ok5)}.sydot.syncing,.sydot.pending{background:#f59e0b}.sydot.error{background:var(--bad5)}
+.syerr{color:#be123c}
 /* tab bar: the only glass */
 .tb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:min(calc(100% - 24px),500px);height:64px;border-radius:32px;display:flex;padding:4px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:0 12px 32px -8px rgba(15,36,56,.25),inset 0 0 0 .5px rgba(255,255,255,.85),0 0 0 .5px rgba(15,36,56,.08);z-index:20}
 .tb a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;font-size:10.5px;font-weight:600;color:#475467;text-decoration:none;letter-spacing:0;transition:background .2s,color .2s}
@@ -1166,7 +1173,7 @@ function vSites(){
 <rect x="276" y="214" width="190" height="552" rx="22" fill="url(#lcdr)"/><rect x="478" y="214" width="190" height="552" rx="22" fill="url(#lcdr)"/>
 <g filter="url(#lcs2)"><circle cx="712" cy="740" r="150" fill="url(#lcb)"/></g>
 <circle cx="712" cy="740" r="150" fill="none" stroke="#fff" stroke-width="22.5"/>
-<path d="M646 742 l43.5 43.5 l84.00000000000001 -91.5" fill="none" stroke="#fff" stroke-width="40.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="htt"><h1>LiftCheck</h1><p>${esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))}</p></div></div>
+<path d="M646 742 l43.5 43.5 l84.00000000000001 -91.5" fill="none" stroke="#fff" stroke-width="40.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="htt"><h1>LiftCheck</h1><p>${esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))}${window.__sync?` · <span id="syncst">${esc(syncWord())}</span>`:''}</p></div></div>
   <div class="hstat"><div class="st"><div><em>${S.sites.length}</em><i>Sites</i></div><div><em>${nl}</em><i>Lifts</i></div><div><em>${nd+S.past.length}</em><i>Completed</i></div></div>${ring(pc,'of lifts done')}</div>
   <div class="qa"><button type="button" class="qpri" data-act="qnew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New test</button><button type="button" data-act="newsite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Add site</button><button type="button" data-act="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Back up</button></div></div>
   <div class="tools"><input type="search" placeholder="Search sites, addresses, KEN" value="${esc(S.q)}" data-f="q" aria-label="Search sites"></div>
@@ -1176,6 +1183,7 @@ function vSites(){
    <label class="fld">Address<input name="address" autocomplete="off"></label>
   </div><div class="row"><button class="btn pri">Add site</button><button class="btn" type="button" data-act="cancel">Cancel</button></div></form>`:''}
   <h2 class="lbl">Sites</h2><div id="list">${siteList()}</div>
+  ${window.__sync?`<details class="syncbox" id="syncbox"${S.syncOpen?' open':''}>${syncInner()}</details>`:''}
   <div class="foot bk"><details class="autobk"${S.bkOpen?' open':''}><summary>Restore a backup</summary>
    <p class="bkhint">LiftCheck saves an automatic backup on this device every day and keeps the last 7.${S.snaps.length?'':' The first one is made shortly after you add data.'}</p>
    ${S.snaps.slice().sort((a,b)=>b.at-a.at).map(s=>`<div class="bkrow"><span><b>${esc(new Date(s.at).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</b> ${esc(new Date(s.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))}<small>${s.n||0} test${s.n===1?'':'s'} · ${s.ns||0} site${s.ns===1?'':'s'}</small></span><button class="btn" data-act="snaprestore" data-id="${esc(s.id)}">Restore</button></div>`).join('')}
@@ -1662,6 +1670,25 @@ document.addEventListener('submit',e=>{
   if(src){const t=parseTpl(jt(src));const sec=t.find(x=>/^(lift )?details$/i.test(x.name));if(sec)for(const it of leaves(sec))if(src.res?.[it.id])res[it.id]=src.res[it.id]}
   const j={id:uid('j'),siteId:sid==='none'?'':sid,name:f.get('name').trim().toUpperCase(),ken:f.get('ken').trim(),kind:f.get('kind'),date:f.get('date')||today(),tpl:tplText(),res,notes:'',done:false,created:Date.now()};
   S.jobs.push(j);S.adding=false;saveJob(j,0);location.hash='job-'+j.id;
+});
+
+/* cloud sync panel (phone app only: window.__sync comes from sync.js) */
+function syncWord(){const x=window.__sync?.info();if(!x)return'';if(!window.__sync.configured())return'Not synced';return {ok:'Synced',syncing:'Syncing…',pending:'Waiting to sync',offline:'Offline',error:'Sync problem',signedout:'Not signed in',off:'Not synced'}[x.state]||'Not synced'}
+function syncInner(){
+  const sy=window.__sync,x=sy.info();
+  const head=`<summary><span class="sydot ${x.state}"></span>Cloud sync<em>${esc(syncWord())}</em></summary>`;
+  if(!sy.configured())return head+`<p class="bkhint">Paste the Project URL and anon key from your Supabase project. You only do this once on each device.</p><label class="fld">Project URL<input id="syurl" autocomplete="off" placeholder="https://xxxx.supabase.co"></label><label class="fld">Anon key<input id="sykey" autocomplete="off"></label><div class="row"><button class="btn pri" data-act="sysave">Save</button></div>`;
+  if(!x.email)return head+`<p class="bkhint">Sign in once on each device. Your tests then stay the same on your phone, iPad and computer, and everything still works with no signal.</p><label class="fld">Email<input id="syem" type="email" autocomplete="username"></label><label class="fld">Password<input id="sypw" type="password" autocomplete="current-password"></label><div class="row"><button class="btn pri" data-act="syin">Sign in</button></div>`;
+  return head+`<p class="bkhint">Signed in as <b>${esc(x.email)}</b>.${x.at?' Last synced '+esc(new Date(x.at).toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}${x.pending?` ${x.pending} change${x.pending===1?'':'s'} waiting to send.`:''}${x.state==='error'&&x.err?`<br><span class="syerr">${esc(x.err)}</span>`:''}</p><div class="row"><button class="btn pri" data-act="synow">Sync now</button><button class="btn" data-act="syout">Sign out</button></div>`;
+}
+if(window.__sync){let lastKey='';window.__sync.on(()=>{const st=document.getElementById('syncst');if(st)st.textContent=syncWord();const b=document.getElementById('syncbox');if(!b)return;const x=window.__sync.info();const k=window.__sync.configured()+'|'+!!x.email;const busy=b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';if(k!==lastKey||!busy){lastKey=k;if(!busy)b.innerHTML=syncInner()}})}
+document.addEventListener('click',e=>{
+  const sm=e.target.closest('.syncbox summary');if(sm){setTimeout(()=>{S.syncOpen=!!sm.parentElement.open},0);return}
+  const b=e.target.closest('[data-act^="sy"]');if(!b||!window.__sync)return;const a=b.dataset.act,sy=window.__sync;
+  if(a==='sysave'){const u=$('#syurl').value,k=$('#sykey').value;if(!/^https:\/\/.+/.test(u.trim())||k.trim().length<20){status('Check the URL and key',1);return}sy.setConfig(u,k);status('Saved')}
+  if(a==='syin'){const em=$('#syem').value.trim(),pw=$('#sypw').value;if(!em||!pw){status('Enter your email and password',1);return}b.textContent='Signing in…';sy.signIn(em,pw).then(()=>status('Signed in')).catch(er=>{b.textContent='Sign in';status(er.message||'Could not sign in',1)})}
+  if(a==='synow'){sy.now()}
+  if(a==='syout'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap to confirm';setTimeout(()=>{b.textContent='Sign out';delete b.dataset.arm},4000);return}sy.signOut()}
 });
 document.addEventListener('click',e=>{
   const tr=e.target.closest('tr[data-href]');if(tr){location.hash=tr.dataset.href;return}
