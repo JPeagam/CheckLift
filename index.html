@@ -576,6 +576,9 @@ section.sec:not(.shut) .items{padding-bottom:12px!important}
 .sech::before,.sech h2::before{display:none!important}
 .hero .back::before{background:rgba(255,255,255,.14)!important;color:#fff!important;border:0!important}
 .sech h2{flex:0 1 auto!important;max-width:58%}.sbar{flex:1 1 40px;min-width:30px}
+.hero .efacts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.hero .efacts dd{color:#fff!important;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .efacts input[type=date]{font-size:14.5px!important}.hero .efacts input::-webkit-calendar-picker-indicator{display:none}
 /* tab bar: the only glass */
 .tb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:min(calc(100% - 24px),500px);height:64px;border-radius:32px;display:flex;padding:4px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:0 12px 32px -8px rgba(15,36,56,.25),inset 0 0 0 .5px rgba(255,255,255,.85),0 0 0 .5px rgba(15,36,56,.08);z-index:20}
 .tb a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;font-size:10.5px;font-weight:600;color:#475467;text-decoration:none;letter-spacing:0;transition:background .2s,color .2s}
@@ -1174,7 +1177,7 @@ function vSites(){
 function jobCard(j,ws){
   const s=stats(j);const pc=x=>s.n?x/s.n*100:0;const pd=s.n?Math.round(s.d/s.n*100):0;
   return `<li><a class="ljob" href="#job-${esc(j.id)}"><span class="mid"><b>${esc(liftTitle(j))}</b><small>${esc([ws?siteName(j):'',j.name&&j.ken?'KEN '+j.ken:'',j.kind,fmtDate(j.date)].filter(Boolean).join(' · '))}</small>
-  <span class="prog"><i class="p" style="width:${pc(s.p)}%"></i><i class="r" style="width:${pc(s.rd)}%"></i><i class="n" style="width:${pc(s.na)}%"></i><i class="f" style="width:${pc(s.f)}%"></i></span></span>
+  <span class="prog"><i class="p" style="width:${j.done?100:pc(s.d)}%"></i></span></span>
   <span class="end">${j.done?'<span class="pill ok">Complete</span>':`<em>${pd}%</em>`}${s.f?`<span class="pill f">${s.f} × No</span>`:''}</span>${CHEV}</a></li>`;
 }
 const SHEETS=[{id:'MonoSpace',name:'MonoSpace',std:'EN 81-20 & EN 81-28',pdf:'sheets/monospace-en81-20-28.pdf',doc:'AM-01.81.200 · Safety inspection for KONE MonoSpace'},{id:'MiniSpace',name:'MiniSpace',std:'EN 81-20 & EN 81-28 · lifts with machine room',pdf:'sheets/minispace-en81-20.pdf',doc:'Safety Inspection For Lifts With Machine Room · app checklist uses the MonoSpace sheet for now'}];
@@ -1402,7 +1405,7 @@ function vJob(id){
   const fact=(l,v)=>`<div><dt>${l}</dt><dd>${esc(v||'—')}</dd></div>`;
   return `<div class="hero job"><a class="back" href="#site-${esc(siteOf(j)?j.siteId:'none')}">${esc(siteName(j))}</a>
   <input id="jt" class="titlein" data-jf="name" value="${esc(j.name||'')}" placeholder="${esc(liftTitle(j))}" autocapitalize="characters" style="text-transform:uppercase" aria-label="Lift name" autocomplete="off">
-  <dl class="facts efacts"><div><dt>KEN</dt><dd><input data-jf="ken" value="${esc(j.ken||'')}" placeholder="—" size="${Math.max(4,(j.ken||'').length+1)}" inputmode="numeric" autocomplete="off" aria-label="KEN"></dd></div><div><dt>Site</dt><dd><select data-jf="siteId" aria-label="Site"><option value="" ${j.siteId?'':'selected'}>Unfiled</option>${S.sites.map(x=>`<option value="${esc(x.id)}" ${x.id===j.siteId?'selected':''}>${esc(x.name||'Untitled site')}</option>`).join('')}</select></dd></div><div><dt>Test type</dt><dd><select data-jf="kind" aria-label="Test type">${kindOpts(j.kind)}</select></dd></div><div><dt>Date</dt><dd><input type="date" data-jf="date" value="${esc(j.date||'')}" aria-label="Date"></dd></div></dl></div>
+  <dl class="facts efacts"><div><dt>KEN</dt><dd><input data-jf="ken" value="${esc(j.ken||'')}" placeholder="—" size="${Math.max(4,(j.ken||'').length+1)}" inputmode="numeric" autocomplete="off" aria-label="KEN"></dd></div><div class="ro"><dt>Floors</dt><dd id="fFloors">${esc(detVal(j,/^number of stops$/i)||'—')}</dd></div><div class="ro"><dt>Speed</dt><dd id="fSpeed">${(v=>v?esc(v)+' m/s':'—')(detVal(j,/^rated speed$/i))}</dd></div><div><dt>Site</dt><dd><select data-jf="siteId" aria-label="Site"><option value="" ${j.siteId?'':'selected'}>Unfiled</option>${S.sites.map(x=>`<option value="${esc(x.id)}" ${x.id===j.siteId?'selected':''}>${esc(x.name||'Untitled site')}</option>`).join('')}</select></dd></div><div><dt>Test type</dt><dd><select data-jf="kind" aria-label="Test type">${kindOpts(j.kind)}</select></dd></div><div><dt>Date</dt><dd><input type="date" data-jf="date" value="${esc(j.date||'')}" aria-label="Date"></dd></div></dl></div>
 
 
   <div class="sum" id="sum">${sumHTML(s,j)}</div>
@@ -1477,6 +1480,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='snagnew'&&e.key==='Ent
 function refreshJob(j,li,it){
   const s=stats(j);
   $('#sum').innerHTML=sumHTML(s,j);$('#secnav').innerHTML=navHTML(s,j);
+  {const a=$('#fFloors'),b=$('#fSpeed');if(a)a.textContent=detVal(j,/^number of stops$/i)||'—';if(b){const v=detVal(j,/^rated speed$/i);b.textContent=v?v+' m/s':'—'}}
   for(const x of s.secs){const c=$('#c-'+x.id);if(c){c.textContent=`${x.d}/${x.n}`;const b=c.parentNode;const d=b.querySelector('.sdot');if(d)d.className='sdot '+(x.f?'bad':x.d===x.n?'ok':x.d?'part':'');const w=b.querySelector('.sbar i');if(w)w.style.width=(x.n?x.d/x.n*100:0)+'%'}}
   if(li&&it){const r=(j.res||{})[it.id];li.classList.toggle('isdone',isDone(it,r))}
 }
