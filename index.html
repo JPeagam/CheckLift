@@ -459,6 +459,7 @@ header nav a[aria-current=page]{background:linear-gradient(180deg,rgba(255,255,2
 .ct{font-size:12.5px}.ct td{padding:6px 5px}.ct th{padding:7px 5px}.ct td small{max-width:78px}
 .sec .items li{background:transparent}
 @media (prefers-reduced-transparency:reduce){.brand,.cards a,.sec,.ctwrap,#app .form,.empty,.qpick,.sum>div{background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.foot.bk{display:block!important;text-align:center}.autobk{display:inline-block;text-align:left;width:100%;max-width:520px}.autobk summary{list-style:none;cursor:pointer;text-align:center;font-weight:600;font-size:14px;color:#64748b;padding:10px}.autobk summary::-webkit-details-marker{display:none}.autobk summary::after{content:" ›";display:inline-block;transition:transform .2s}.autobk[open] summary::after{transform:rotate(90deg)}.autobk[open]{background:var(--glass,rgba(255,255,255,.6));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.75);border-radius:22px;padding:4px 14px 14px;box-shadow:var(--glass-sh)}.bkhint{font-size:13px;color:#64748b;margin:0 0 10px}.bkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(15,36,56,.07)}.bkrow span{font-size:14px;color:#0f2438}.bkrow small{display:block;font-size:12px;color:#64748b}.bkrow .btn{width:auto!important;min-height:34px;padding:0 14px;font-size:13px}.autobk .bkfile{width:100%!important;margin-top:10px}
 </style>
 </head>
 <body>
@@ -909,7 +910,7 @@ const $=s=>document.querySelector(s);
 const TCX=new Set(['mm','m/s','m/s²','kg','mins','m²','m','x']);
 const tc=s=>{let d=0;return String(s??'').split(' ').map(w=>{const o=d;for(const c of w){if(c==='(')d++;else if(c===')')d--}return o>0||w.startsWith('(')||TCX.has(w.toLowerCase())||!/^[a-z]/.test(w)?w:w[0].toUpperCase()+w.slice(1)}).join(' ')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={sites:[],jobs:[],refs:[],past:[],tpl:null,ok:{},q:'',rq:'',filter:'open',adding:false,todo:false,db:null,err:'',dict:null,micT:null,listening:false};
+const S={sites:[],jobs:[],refs:[],past:[],snaps:[],tpl:null,ok:{},q:'',rq:'',filter:'open',adding:false,todo:false,db:null,err:'',dict:null,micT:null,listening:false};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
@@ -1033,7 +1034,10 @@ function vSites(){
   </div><div class="row"><button class="btn pri">Add site</button><button class="btn" type="button" data-act="cancel">Cancel</button></div></form>`:''}
   <div class="tools"><input type="search" placeholder="Search sites, addresses, KEN" value="${esc(S.q)}" data-f="q" aria-label="Search sites"></div>
   <div id="list">${siteList()}</div>
-  <div class="foot bk"><button class="btn" data-act="backup">Back up data</button><label class="btn">Restore backup<input type="file" id="bkfile" accept="application/json,.json" hidden></label></div>`;
+  <div class="foot bk"><details class="autobk"${S.bkOpen?' open':''}><summary>Restore a backup</summary>
+   <p class="bkhint">LiftCheck saves an automatic backup on this device every day and keeps the last 7.${S.snaps.length?'':' The first one is made shortly after you add data.'}</p>
+   ${S.snaps.slice().sort((a,b)=>b.at-a.at).map(s=>`<div class="bkrow"><span><b>${esc(new Date(s.at).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</b> ${esc(new Date(s.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))}<small>${s.n||0} test${s.n===1?'':'s'} · ${s.ns||0} site${s.ns===1?'':'s'}</small></span><button class="btn" data-act="snaprestore" data-id="${esc(s.id)}">Restore</button></div>`).join('')}
+   <label class="btn bkfile">Restore from a file<input type="file" id="bkfile" accept="application/json,.json" hidden></label></details></div>`;
 }
 function jobCard(j,ws){
   const s=stats(j);const pc=x=>s.n?x/s.n*100:0;
@@ -1092,6 +1096,20 @@ document.addEventListener('change',async e=>{
   }catch(err){status('Could not open that file')}
   render();
 });
+const bkData=()=>({app:'lift-test-notes',v:1,at:new Date().toISOString(),sites:S.sites,jobs:S.jobs,refs:S.refs,past:S.past});
+async function restoreData(d){for(const k of ['sites','jobs','refs','past'])for(const x of d[k]||[]){const {id,...o}=x;if(!id)continue;await S.db.doc(k+'/'+id).set(o)}
+  status(`Restored ${(d.jobs||[]).length} tests and ${(d.sites||[]).length} sites`)}
+const readDoc=path=>new Promise(ok=>{let u=null,done=false;const fin=v=>{if(done)return;done=true;ok(v);setTimeout(()=>{try{typeof u==='function'&&u()}catch(_){}},0)};
+  try{u=S.db.doc(path).onSnapshot(sn=>fin(sn.exists?sn.data():null),()=>fin(null))}catch(_){fin(null)}setTimeout(()=>fin(null),8000)});
+let snapT;
+function autoSnap(){clearTimeout(snapT);snapT=setTimeout(async()=>{
+  if(!S.db||!S.ok.jobs||!S.ok.sites||!S.ok.snap)return;if(!S.jobs.length&&!S.sites.length&&!S.past.length)return;
+  const last=S.snaps.reduce((m,s)=>Math.max(m,s.at||0),0);if(Date.now()-last<20*3600e3)return;
+  const json=JSON.stringify(bkData());if(json.length>900000)return;
+  const id=new Date().toISOString().slice(0,10).replace(/-/g,'');
+  try{await S.db.doc('snap/'+id).set({at:Date.now(),n:S.jobs.length,ns:S.sites.length,json});
+    const old=S.snaps.filter(s=>s.id!==id).sort((a,b)=>b.at-a.at).slice(6);for(const s of old)await S.db.doc('snap/'+s.id).delete().catch(()=>{})}catch(_){}
+ },4000)}
 async function doBackup(b){
   const data={app:'lift-test-notes',v:1,at:new Date().toISOString(),sites:S.sites,jobs:S.jobs,refs:S.refs,past:S.past};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const fn=`lift-tests-backup-${today()}.json`;
@@ -1100,9 +1118,7 @@ async function doBackup(b){
 document.addEventListener('change',async e=>{
   if(e.target.id==='sheetfile'&&window.__offline){const f=e.target.files?.[0],src=e.target.dataset.src;if(!f)return;await window.__offline.putFile(src,f);delete pdfDocs[src];delete pdfTexts[src];render();return}
   if(e.target.id!=='bkfile')return;const f=e.target.files?.[0];if(!f||!S.db)return;
-  try{const d=JSON.parse(await f.text());if(d.app!=='lift-test-notes')throw 0;let n=0;
-    for(const k of ['sites','jobs','refs','past'])for(const x of d[k]||[]){const {id,...o}=x;if(!id)continue;await S.db.doc(k+'/'+id).set(o);n++}
-    status(`Restored ${(d.jobs||[]).length} tests and ${(d.sites||[]).length} sites`)}catch(err){status('That file is not a lift test backup')}
+  try{const d=JSON.parse(await f.text());if(d.app!=='lift-test-notes')throw 0;await restoreData(d)}catch(err){status('That file is not a lift test backup')}
   e.target.value='';
 });
 function vSheets(){
@@ -1505,6 +1521,9 @@ document.addEventListener('submit',e=>{
 document.addEventListener('click',e=>{
   const tr=e.target.closest('tr[data-href]');if(tr){location.hash=tr.dataset.href;return}
   const pr=e.target.closest('tr[data-pid]');if(pr){S.pastEdit=pr.dataset.pid;S.addPast=false;render();scrollTo(0,0);return}
+  const sr=e.target.closest('[data-act="snaprestore"]');if(sr){if(!sr.dataset.arm){sr.dataset.arm=1;sr.textContent='Tap to confirm';setTimeout(()=>{sr.textContent='Restore';delete sr.dataset.arm},4000);return}
+    sr.textContent='Restoring…';readDoc('snap/'+sr.dataset.id).then(async v=>{if(!v){status('Could not read that backup',1);return}try{await restoreData(JSON.parse(v.json))}catch(_){status('Could not restore that backup',1)}});return}
+  const sm=e.target.closest('.autobk summary');if(sm){setTimeout(()=>{S.bkOpen=!!sm.parentElement.open},0)}
   const pb=e.target.closest('[data-act^="past"]');if(pb){const a=pb.dataset.act;
     if(a==='pastadd'){S.addPast=true;S.pastEdit=null;render();setTimeout(()=>$('#pf input')?.focus(),0)}
     else if(a==='pastcancel'){S.addPast=false;S.pastEdit=null;render()}
@@ -1603,7 +1622,7 @@ document.addEventListener('change',e=>{
   if(t.hasAttribute&&t.hasAttribute('data-oth')){const li=t.closest('[data-i]');const [v,id]=route();const j=v==='job'&&S.jobs.find(x=>x.id===id);
     if(li&&j){const it=findItem(j,li.dataset.i);if(it){const tmp=document.createElement('ul');tmp.innerHTML=itemHTML(it,(j.res||{})[it.id],li.classList.contains('kid'));li.replaceWith(tmp.firstElementChild)}}return}if(e.target.tagName==='SELECT'&&e.target.dataset.jf)e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('.rd input')&&t.value==='N/A')t.select()});
-addEventListener('hashchange',()=>{S.adding=false;S.pick=false;S.addPast=false;S.pastEdit=null;render();scrollTo(0,0);if(S.jump){const el=document.querySelector(`[data-i="${S.jump}"]`);S.jump=null;const sel=`[data-i="${el?.dataset.i}"]`;if(el){el.scrollIntoView({block:'center'});setTimeout(()=>{const e2=document.querySelector(sel);if(e2){e2.classList.add('flash');setTimeout(()=>e2.classList.remove('flash'),1600)}},250)}}});
+addEventListener('hashchange',()=>{S.adding=false;S.pick=false;S.bkOpen=false;S.addPast=false;S.pastEdit=null;render();scrollTo(0,0);if(S.jump){const el=document.querySelector(`[data-i="${S.jump}"]`);S.jump=null;const sel=`[data-i="${el?.dataset.i}"]`;if(el){el.scrollIntoView({block:'center'});setTimeout(()=>{const e2=document.querySelector(sel);if(e2){e2.classList.add('flash');setTimeout(()=>e2.classList.remove('flash'),1600)}},250)}}});
 
 /* ---------- dictation ---------- */
 function syncMic(){document.querySelectorAll('.mic').forEach(b=>{const on=S.listening&&b.dataset.t===S.micT;b.classList.toggle('on',on);b.textContent=on?'Stop':'Dictate'})}
@@ -1627,7 +1646,7 @@ function merge(k,snap){
   const local=Object.fromEntries(S[k].map(x=>[x.id,x]));
   const next=snap.docs.map(d=>busy(k+'/'+d.id)&&local[d.id]?local[d.id]:{...d.data(),id:d.id});
   for(const x of Object.values(local))if(busy(k+'/'+x.id)&&!next.some(y=>y.id===x.id))next.push(x);
-  S[k]=next;S.ok[k]=true;if(S.ok.jobs&&S.ok.sites)clearTimeout(lost);refresh();
+  S[k]=next;S.ok[k]=true;if(S.ok.jobs&&S.ok.sites)clearTimeout(lost);refresh();autoSnap();
 }
 use('db').then(db=>{
   if(!db){S.err='Saving is not available here. Close and reopen the app.';clearTimeout(lost);render();return}
@@ -1636,6 +1655,7 @@ use('db').then(db=>{
   db.collection('jobs').onSnapshot(s=>merge('jobs',s),fail);
   db.collection('refs').onSnapshot(s=>merge('refs',s),fail);
   db.collection('past').onSnapshot(s=>merge('past',s),()=>{});
+  db.collection('snap').onSnapshot(s=>{S.snaps=s.docs.map(d=>{const {json,...o}=d.data();return {...o,id:d.id}});S.ok.snap=true;autoSnap();if(route()[0]==='sites'&&!editing())refresh()},()=>{});
   db.doc('config/std').onSnapshot(sn=>{S.stdMeta=sn.exists?sn.data():null;if(route()[0]==='standard'&&!S.std)render()},()=>{});
   db.doc('config/template').onSnapshot(s=>{S.ok.tpl=true;if(!busy('config/template')){const d=s.exists?s.data():null;S.tpl=d&&typeof d.text==='string'?d.text:null}if(route()[0]!=='template')refresh()},()=>{});
 },fail);
