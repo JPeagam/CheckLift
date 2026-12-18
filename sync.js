@@ -1,4 +1,4 @@
-/* LiftCheck cloud sync: keeps this device's IndexedDB in step with Joe's own Supabase project.
+/* CheckLift cloud sync: keeps this device's IndexedDB in step with Joe's own Supabase project.
    Local data stays the source of truth and the app works fully offline; changes queue and send when there is signal.
    Never synced: the EN 81-20 standard (std/*, config/std, licence), daily backups (snap/*) and loaded PDFs. */
 (function(){
