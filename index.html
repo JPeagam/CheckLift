@@ -1548,7 +1548,7 @@ const pdfTxt=s=>String(s??'').replace(/[ΩΩ]/g,'ohm').replace(/≥/g,'>=').repl
 function buildPDF(j,only){
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
   const M=14,R=210-M,W=R-M,TOP=24,BOT=280;let y=0,cont='';
-  const navy=[15,36,56],ink=[24,34,48],mute=[95,107,124],faint=[150,159,173],line=[224,229,236],soft=[244,246,249],white=[255,255,255];
+  const sky=[234,243,252],skyInk=[29,78,137],skyMute=[84,120,160],skyLine=[170,200,230],logo=[44,74,115],ink=[24,34,48],mute=[95,107,124],faint=[150,159,173],line=[224,229,236],soft=[241,246,251],white=[255,255,255];
   const red=[185,28,48],redBg=[253,235,237],green=[4,108,78],greenBg=[226,246,237],greyBg=[236,239,243];
   const st=stats(j),res=j.res||{},items=(j.items||[]).map((x,k)=>({...x,n:x.n||k+1})).filter(x=>x.t),nOpen=items.filter(x=>!x.done).length;
   const title=liftTitle(j),site=siteName(j),addr=siteOf(j)?.address||j.address||'';
@@ -1563,8 +1563,8 @@ function buildPDF(j,only){
   const need=h=>{if(y+h>BOT)page()};
   const pill=(s,yy)=>{const [t,c,b]={p:['Yes',green,greenBg],f:['No',red,redBg],n:['N/A',mute,greyBg],x:['Out of limit',red,redBg],o:['Open',red,redBg],d:['Done',green,greenBg]}[s]||['Not done',faint];
     const w=s==='x'?21:15;if(b)box(R-w,yy-3.5,w,5,b,1.2);font(8,c,!!b);text(t,R-w/2,yy,{align:'center'})};
-  const head=(t,right,after=12)=>{cont='';need(12+after);if(y>TOP)y+=5;box(M,y,W,7.6,navy,1.2);font(10.5,white,true);text(t,M+3.5,y+5.2);if(right){font(8.5,[205,215,227]);text(right,R-3.5,y+5.1,{align:'right'})}y+=7.6;cont=t};
-  const sub=(t,after=7)=>{need(8+after);font(9.5,navy,true);text(t,M+2,y+5.3);y+=7.4;rule(y)};
+  const head=(t,right,after=12)=>{cont='';need(12+after);if(y>TOP)y+=5;const bad=/^No or out/.test(t);box(M,y,W,7.6,bad?redBg:sky,1.6);font(10.5,bad?red:skyInk,true);text(t,M+3.5,y+5.2);if(right){font(8.5,bad?red:skyMute);text(right,R-3.5,y+5.1,{align:'right'})}y+=7.6;cont=t};
+  const sub=(t,after=7)=>{need(8+after);font(9.5,skyInk,true);text(t,M+2,y+5.3);y+=7.4;rule(y)};
   /* one table row: wrapped label, result on the right, optional small lines under the label */
   const row=(label,{ind=0,s,val,small=[],bold,rw=32}={})=>{
     const x=M+2+ind;font(9.5,ink,bold);const L=wrap(label,W-4-ind-rw);
@@ -1584,13 +1584,13 @@ function buildPDF(j,only){
 
   /* cover band */
   const f0=[['KEN',j.ken],['Test type',j.kind],['Date',j.date?fmtDate(j.date):''],['Floors',detVal(j,/^number of stops$/i)],['Rated speed',(v=>v&&num(v)!=null&&!/m\/s/i.test(v)?v+' m/s':v)(detVal(j,/^rated speed$/i))],['Rated load',(v=>v&&num(v)!=null&&!/kg/i.test(v)?v+' kg':v)(detVal(j,/^rated load$/i))]];
-  font(22,white,true);const T=wrap(title,W).slice(0,4);font(10);const A=wrap([site,addr].filter(Boolean).join('  ·  '),W-4).slice(0,2);
-  const bh=20+T.length*8.6+A.length*4.6+2;box(0,0,210,bh,navy);
+  font(22,ink,true);const T=wrap(title,W).slice(0,4);font(10);const A=wrap([site,addr].filter(Boolean).join('  ·  '),W-4).slice(0,2);
+  const bh=20+T.length*8.6+A.length*4.6+2;box(0,0,210,bh,sky);
   /* logo: lift doors with a tick */
-  doc.setFillColor(...white);doc.roundedRect(M,7.4,6.4,8,.9,.9,'F');doc.setFillColor(...navy);doc.rect(M+3.05,8.1,.3,6.6,'F');doc.setFillColor(13,148,136);doc.circle(M+6.1,14.2,2.1,'F');doc.setDrawColor(...white);doc.setLineWidth(.5);doc.lines([[.75,.75],[1.35,-1.5]],M+5.1,14.2);
-  font(9.5,[205,215,227],true);text(only?'ITEMS LIST':'LIFT TEST REPORT',M+11,12.7);
-  const sT=j.done?'Test completed'+(j.doneAt?' '+shortDate(j.doneAt):''):'Test in progress';font(8.5,white,true);const sw=wide(sT)+7;box(R-sw,8.4,sw,6.4,j.done?[4,120,87]:[62,84,112],3.2);text(sT,R-sw/2,12.7,{align:'center'});
-  font(22,white,true);text(T,M,26);font(10,[218,226,236]);text(A,M,26+T.length*8.6-1.8);
+  doc.setFillColor(...logo);doc.roundedRect(M,7.4,6.4,8,.9,.9,'F');doc.setFillColor(...white);doc.rect(M+3.05,8.1,.3,6.6,'F');doc.setFillColor(13,148,136);doc.circle(M+6.1,14.2,2.1,'F');doc.setDrawColor(...white);doc.setLineWidth(.5);doc.lines([[.75,.75],[1.35,-1.5]],M+5.1,14.2);
+  font(9.5,skyMute,true);text(only?'ITEMS LIST':'LIFT TEST REPORT',M+11,12.7);
+  const sT=j.done?'Test completed'+(j.doneAt?' '+shortDate(j.doneAt):''):'Test in progress';font(8.5,white,true);const sw=wide(sT)+7;box(R-sw,8.4,sw,6.4,j.done?[4,120,87]:mute,3.2);text(sT,R-sw/2,12.7,{align:'center'});
+  font(22,ink,true);text(T,M,26);font(10,mute);text(A,M,26+T.length*8.6-1.8);
   y=bh+5;
   const cw=W/3;f0.forEach(([k,v],n)=>{const x=M+(n%3)*cw,yy=y+Math.floor(n/3)*11;font(8,mute);text(k,x,yy+3);font(11,has(v)?ink:faint,true);text(fit(has(v)?v:'—',cw-4),x,yy+8)});y+=23.5;
   const pc=st.n?Math.round(st.d/st.n*100):0;
@@ -1598,7 +1598,7 @@ function buildPDF(j,only){
   const g=3,tw=(W-g*(tiles.length-1))/tiles.length;tiles.forEach(([v,l,c=ink,b=soft],n)=>{const x=M+n*(tw+g);box(x,y,tw,16,b,1.8);font(15,c,true);text(String(v),x+tw/2,y+7.7,{align:'center'});font(8,c===ink?mute:c);text(l,x+tw/2,y+12.8,{align:'center'})});y+=16;
 
   const itemRows=()=>{head('Items',`${nOpen} open, ${items.length-nOpen} done`);if(!items.length){font(9.5,mute);text('No items recorded.',M+2,y+5.5);y+=8;return}
-    for(const x of items){font(9.5);const L=wrap(x.t,W-34),h=L.length*4.2+2.8;need(h);font(9.5,navy,true);text(x.n+'.',M+2,y+4.4);font(9.5,x.done?mute:ink);text(L,M+11,y+4.4);pill(x.done?'d':'o',y+4.6);y+=h;rule(y)}};
+    for(const x of items){font(9.5);const L=wrap(x.t,W-34),h=L.length*4.2+2.8;need(h);font(9.5,skyInk,true);text(x.n+'.',M+2,y+4.4);font(9.5,x.done?mute:ink);text(L,M+11,y+4.4);pill(x.done?'d':'o',y+4.6);y+=h;rule(y)}};
 
   if(only)itemRows();
   else{
@@ -1643,7 +1643,7 @@ function buildPDF(j,only){
   cont='';
   const n=doc.getNumberOfPages(),id=[title,j.ken&&!title.includes(j.ken)?'KEN '+j.ken:'',j.date?fmtDate(j.date):''].filter(Boolean).join('  ·  ');
   for(let p=1;p<=n;p++){doc.setPage(p);
-    if(p>1){font(8.5,navy,true);text(fit(title,80),M,13);font(8.5,mute);text(fit([site,j.ken?'KEN '+j.ken:''].filter(Boolean).join('  ·  '),95),R,13,{align:'right'});doc.setDrawColor(...navy);doc.setLineWidth(.4);doc.line(M,16,R,16)}
+    if(p>1){font(8.5,ink,true);text(fit(title,80),M,13);font(8.5,mute);text(fit([site,j.ken?'KEN '+j.ken:''].filter(Boolean).join('  ·  '),95),R,13,{align:'right'});doc.setDrawColor(...skyLine);doc.setLineWidth(.4);doc.line(M,16,R,16)}
     rule(286);font(8,mute);text(fit((only?'Items list':'Lift test report')+'  ·  '+id,150),M,290.5);text(`Page ${p} of ${n}`,R,290.5,{align:'right'})}
   doc.setProperties({title:pdfTxt((only?'Items list: ':'Lift test report: ')+title),creator:'CheckLift'});
   return doc;
